@@ -10,10 +10,12 @@ if [ -z "$APP_KEY" ]; then
 fi
 
 # Default SQLite lives inside the container and is reset on redeploy.
-# For real data, link a Weblines database and set DB_CONNECTION and DB_URL.
-if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
+# For real data, link a Weblines database: it sets DATABASE_URL and
+# config/database.php picks the driver from it.
+if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ] && [ -z "$DATABASE_URL" ]; then
   touch database/database.sqlite
 fi
 php artisan migrate --force
 
-exec php artisan serve --host=0.0.0.0 --port="${PORT:-3000}"
+# --no-reload: without it artisan ignores PHP_CLI_SERVER_WORKERS and runs one process.
+exec php artisan serve --host=0.0.0.0 --port="${PORT:-3000}" --no-reload

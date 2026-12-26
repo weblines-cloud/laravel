@@ -7,6 +7,11 @@ RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
 
 FROM php:8.4-cli-alpine
 WORKDIR /app
+# Database drivers for a linked Weblines database (MySQL/MariaDB, PostgreSQL); SQLite is built in.
+RUN apk add --no-cache libpq \
+ && apk add --no-cache --virtual .build-deps postgresql-dev \
+ && docker-php-ext-install pdo_mysql pdo_pgsql \
+ && apk del .build-deps
 ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr \
     SESSION_DRIVER=file CACHE_STORE=file QUEUE_CONNECTION=sync \
     PHP_CLI_SERVER_WORKERS=4 PORT=3000
